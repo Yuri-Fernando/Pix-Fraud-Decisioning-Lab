@@ -173,8 +173,8 @@ Medidos em `python -m pixfraud run` (seed 42, 14 dias + 3 de aquecimento). Fonte
 ## 🖼️ Evidências
 
 <p align="center">
-  <a href="reports/figures/pr_curves.png"><img src="reports/figures/pr_curves.png" width="46%"></a>
-  <a href="reports/figures/sweep_velocity.png"><img src="reports/figures/sweep_velocity.png" width="46%"></a>
+  <a href="reports/figures/pr_curves.png"><img src="reports/figures/pr_curves.png" width="49%"></a>
+  <a href="reports/figures/sweep_velocity.png"><img src="reports/figures/sweep_velocity.png" width="49%"></a>
 </p>
 <p align="center"><sub>Curvas precisão×recall no período de teste (esquerda) e captura × falso positivo por limiar de VELOCITY001 (direita) — dados sintéticos.</sub></p>
 
