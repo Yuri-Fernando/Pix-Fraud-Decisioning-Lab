@@ -188,14 +188,15 @@ Relatório completo: [`reports/report.md`](reports/report.md) · [`reports/repor
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-MVP local (pandas)
-   ↓ paridade medida com Spark/Delta
-Pipeline em lote e streaming (Redpanda → Spark Structured Streaming)
-   ↓
-Grafo persistido (Neo4j) e features de rede em tempo quase real
-   ↓
-Linhagem de dados (OpenLineage) e catálogo
+```mermaid
+flowchart TB
+    n0["MVP local (pandas)"]
+    n1["Lote e streaming<br/>Redpanda → Spark Structured Streaming"]
+    n2["Grafo persistido (Neo4j)<br/>features de rede quase real"]
+    n3["Linhagem (OpenLineage)<br/>e catálogo"]
+    n0 -->|"paridade medida com Spark/Delta"| n1
+    n1 --> n2
+    n2 --> n3
 ```
 
 ## 🗺️ Roadmap
