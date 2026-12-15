@@ -64,25 +64,19 @@ Detecção de fraude transacional · engenharia de features *point-in-time* · a
 
 ## 🏗️ Arquitetura
 
-```text
-Transações sintéticas (seed)  ──►  Bronze  (como chegou + metadados)
-                                      ↓
-                                   Silver  (tipado, sem duplicata; inválidos → quarentena com motivo)
-                                      ↓
-                                   Gold    (features point-in-time + flags de grafo em micro-batch)
-                                      ↓
-        ┌──────────────────────┬──────────────────┬───────────────────────┐
-     Regras YAML (11)       Grafo (NetworkX)    ML (HistGradientBoosting)
-   reason codes+evidência   ciclo/cadeia/hub    split temporal + purga
-        └──────────────────────┴──────────────────┴───────────────────────┘
-                                      ↓  noisy-OR (piso = decisão das regras)
-                          APPROVE / REVIEW / BLOCK  +  score
-                                      ↓
-              Casos (SQLite, campos de decisão imutáveis) ──► Analista humano
-                                      ↓                          ▲
-                     Triagem consultiva (template | Claude opcional)
-                                      ↓
-                Monitor por regra · varredura de limiar · simulador MED · relatório
+```mermaid
+flowchart TB
+    T["Transações sintéticas (seed)"] --> BR["Bronze<br/>como chegou + metadados"]
+    BR --> SV["Silver<br/>tipado, sem duplicata"]
+    SV -.->|inválidos| QZ["Quarentena com motivo"]
+    SV --> GD["Gold<br/>features point-in-time + flags de grafo"]
+    GD --> RG["Regras YAML (11)<br/>reason codes + evidência"] & GR["Grafo NetworkX<br/>ciclo · cadeia · hub"] & ML["ML HistGradientBoosting<br/>split temporal + purga"]
+    RG & GR & ML --> NO{"noisy-OR<br/>piso = decisão das regras"}
+    NO --> DEC["APPROVE / REVIEW / BLOCK + score"]
+    DEC --> CS[("Casos SQLite<br/>decisão imutável")]
+    CS <--> AN["Analista humano"]
+    CS --> TR["Triagem consultiva<br/>template ou Claude opcional"]
+    TR --> MON["Monitor por regra · limiar · simulador MED · relatório"]
 ```
 
 | Módulo | Função | Teste |
@@ -108,9 +102,10 @@ Transações sintéticas (seed)  ──►  Bronze  (como chegou + metadados)
 6. `scoring.combine` junta regras, ML e grafo por *noisy-OR* com pesos configuráveis; a decisão final nunca é mais branda que a das regras e o ML sozinho não alcança `BLOCK`.
 7. Decisões `REVIEW/BLOCK` abrem casos; a triagem escreve apenas em `summary`; o analista resolve.
 
-```text
-sintético → bronze → silver → gold → regras + grafo + ML → decisão → caso → analista
-                                          └────────► monitor por regra / relatório
+```mermaid
+flowchart LR
+    A["sintético"] --> B["bronze"] --> C["silver"] --> D["gold"] --> E["regras + grafo + ML"] --> F["decisão"] --> G["caso"] --> H["analista"]
+    E --> M["monitor por regra / relatório"]
 ```
 
 ## 🧠 Verificação / Modelagem
