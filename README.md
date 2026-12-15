@@ -65,18 +65,13 @@ Detecção de fraude transacional · engenharia de features *point-in-time* · a
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart TB
-    T["Transações sintéticas (seed)"] --> BR["Bronze<br/>como chegou + metadados"]
-    BR --> SV["Silver<br/>tipado, sem duplicata"]
-    SV -.->|inválidos| QZ["Quarentena com motivo"]
-    SV --> GD["Gold<br/>features point-in-time + flags de grafo"]
-    GD --> RG["Regras YAML (11)<br/>reason codes + evidência"] & GR["Grafo NetworkX<br/>ciclo · cadeia · hub"] & ML["ML HistGradientBoosting<br/>split temporal + purga"]
-    RG & GR & ML --> NO{"noisy-OR<br/>piso = decisão das regras"}
-    NO --> DEC["APPROVE / REVIEW / BLOCK + score"]
-    DEC --> CS[("Casos SQLite<br/>decisão imutável")]
-    CS <--> AN["Analista humano"]
-    CS --> TR["Triagem consultiva<br/>template ou Claude opcional"]
-    TR --> MON["Monitor por regra · limiar · simulador MED · relatório"]
+flowchart LR
+    T["Transações<br/>sintéticas"] --> L["Bronze → Silver → Gold<br/>quarentena · features PIT"]
+    L --> M["Regras YAML (11)<br/>grafo · ML HGB"]
+    M --> NO{"noisy-OR"}
+    NO --> DEC["APPROVE · REVIEW<br/>BLOCK + score"]
+    DEC --> CS[("Casos SQLite<br/>analista humano")]
+    CS --> MON["Triagem · monitor<br/>simulador · relatório"]
 ```
 
 | Módulo | Função | Teste |
